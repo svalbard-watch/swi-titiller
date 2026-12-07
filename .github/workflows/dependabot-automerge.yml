@@ -1,0 +1,26 @@
+name: Dependabot auto-merge
+
+# Thin caller: the logic lives in swi-shared-workflows. Copy this file unchanged to
+# .github/workflows/dependabot-automerge.yml in a public repository enrolled in auto-merge
+# (automerge: enrolled in swi-maintenance/repos.yml). Minor and patch updates are approved and
+# merged once the required checks pass; major updates wait for a human.
+#
+# Needs the organisation variable SWI_APP_CLIENT_ID and the organisation secret
+# SWI_APP_PRIVATE_KEY, the secret stored as a Dependabot secret too.
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    uses: svalbard-watch/swi-shared-workflows/.github/workflows/dependabot-automerge.yml@main
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      app-client-id: ${{ vars.SWI_APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.SWI_APP_PRIVATE_KEY }}
