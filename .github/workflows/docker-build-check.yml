@@ -21,3 +21,19 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          tags: swi-titiller:ci
+
+      # Smoke: the container starts uvicorn and answers its health endpoint.
+      - name: Smoke test the image
+        run: |
+          docker run -d --name smoke swi-titiller:ci
+          for _ in $(seq 60); do
+            if docker exec smoke curl -fsS http://localhost:8085/health; then
+              echo; docker rm -f smoke >/dev/null; exit 0
+            fi
+            sleep 1
+          done
+          docker logs smoke
+          docker rm -f smoke >/dev/null
+          exit 1
