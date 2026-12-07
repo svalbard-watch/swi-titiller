@@ -8,7 +8,8 @@ RUN uv export --frozen --no-dev --no-emit-project -o requirements.txt
 # Update base image
 FROM python:3.13-slim as base-image
 
-RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 curl && apt-get install -y --only-upgrade --no-install-recommends zlib1g && rm -rf /var/lib/apt/lists/*
+# The upgrade picks up Debian security fixes newer than the base image.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends libexpat1 curl && rm -rf /var/lib/apt/lists/*
 
 
 # Stage 2: Build
