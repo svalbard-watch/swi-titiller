@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/svalbard-watch/swi-titiller/compare/0.1.1...0.1.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **docker:** upgrade OS packages in the runtime image ([1088aaf](https://github.com/svalbard-watch/swi-titiller/commit/1088aafc39ebc74f19670f5f4dce55aa57b4f48d))
+
 ## [0.1.1](https://github.com/svalbard-watch/swi-titiller/compare/0.1.0...0.1.1) (2026-11-22)
 
 
