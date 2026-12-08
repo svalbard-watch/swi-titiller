@@ -14,20 +14,44 @@ env:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    # The App token does the writing, so the release pull request, tag and release trigger
+    # workflows (GITHUB_TOKEN events never do: the release pull request got no CI).
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       major: ${{ steps.release.outputs.major }}
       minor: ${{ steps.release.outputs.minor }}
       patch: ${{ steps.release.outputs.patch }}
     steps:
+      - name: Get an App token for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SWI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SWI_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
         id: release
         with:
+          token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      # The release pull request still needs one human approval (the ruleset); once it is
+      # approved and its checks are green, GitHub merges it. Enabling auto-merge again on every
+      # push to main is harmless.
+      - name: Enable auto-merge on the release pull request
+        if: steps.release.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR_NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
+          REPO: ${{ github.repository }}
+        run: gh pr merge --auto --merge "$PR_NUMBER" --repo "$REPO"
 
   # Runs as a second job in this same workflow run, not a separate tag-triggered
   # workflow: the default GITHUB_TOKEN deliberately doesn't cascade to trigger other
