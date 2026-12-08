@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  PYTHON_VERSION: "3.13"
-
 jobs:
   lint:
     name: Lint Code
@@ -23,10 +20,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Python of the image (FROM python:X.Y in the Dockerfile), so a base image bump from
+      # Dependabot is tested on the version it brings.
+      - name: Read the Python version of the image
+        id: python
+        run: |
+          VERSION="$(sed -nE 's/^FROM python:([0-9]+\.[0-9]+).*/\1/p' Dockerfile | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::no FROM python:X.Y line in the Dockerfile"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ steps.python.outputs.version }}
 
       # Pinned release from PyPI instead of piping an install script into sh.
       - name: Install uv
@@ -60,10 +69,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # The Python of the image (FROM python:X.Y in the Dockerfile), so a base image bump from
+      # Dependabot is tested on the version it brings.
+      - name: Read the Python version of the image
+        id: python
+        run: |
+          VERSION="$(sed -nE 's/^FROM python:([0-9]+\.[0-9]+).*/\1/p' Dockerfile | head -n 1)"
+          if [ -z "$VERSION" ]; then
+            echo "::error::no FROM python:X.Y line in the Dockerfile"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ steps.python.outputs.version }}
 
       # Pinned release from PyPI instead of piping an install script into sh.
       - name: Install uv
