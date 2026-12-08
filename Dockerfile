@@ -6,7 +6,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv export --frozen --no-dev --no-emit-project -o requirements.txt
 
 # Update base image
-FROM python:3.13-slim as base-image
+FROM python:3.14-slim as base-image
 
 # The upgrade picks up Debian security fixes newer than the base image.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends libexpat1 curl && rm -rf /var/lib/apt/lists/*
