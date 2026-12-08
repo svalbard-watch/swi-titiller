@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3](https://github.com/svalbard-watch/swi-titiller/compare/0.1.2...0.1.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump python ([#41](https://github.com/svalbard-watch/swi-titiller/issues/41)) ([bf50f9f](https://github.com/svalbard-watch/swi-titiller/commit/bf50f9f29e11b668b3dc2c67627ce055f6b3de02))
+* **docker:** copy the Python packages without naming the Python version ([bc12fbf](https://github.com/svalbard-watch/swi-titiller/commit/bc12fbff06b919e0177bede3af0f220862385387))
+
 ## [0.1.2](https://github.com/svalbard-watch/swi-titiller/compare/0.1.1...0.1.2) (2026-12-07)
 
 
