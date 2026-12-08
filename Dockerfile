@@ -17,7 +17,8 @@ FROM base-image AS builder
 WORKDIR /swi
 # Install system dependencies
 COPY --from=uv /swi/requirements.txt .
-RUN pip install --no-cache-dir --require-hashes -r requirements.txt
+# Into a separate prefix, so the runtime stage copies it without naming the Python version
+RUN pip install --no-cache-dir --require-hashes --prefix=/install -r requirements.txt
 
 # Stage 3: Runtime
 FROM base-image
@@ -28,8 +29,7 @@ ARG APP_UID=9001
 ARG APP_GID=9001
 WORKDIR /swi
 # Copy only necessary files from the builder stage
-COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
-COPY --from=builder /usr/local/bin /usr/local/bin
+COPY --from=builder /install /usr/local
 # The service never installs packages at runtime: remove pip (and its vendored copies
 # of urllib3, msgpack, ...) so they are neither exposed nor flagged by image scanners.
 RUN python -m pip uninstall -y pip setuptools wheel 2>/dev/null || true
