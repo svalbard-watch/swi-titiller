@@ -44,14 +44,22 @@ jobs:
 
       # The release pull request still needs one human approval (the ruleset); once it is
       # approved and its checks are green, GitHub merges it. Enabling auto-merge again on every
-      # push to main is harmless.
+      # push to main is harmless. The output is parsed here, not with fromJSON() in env: GitHub
+      # evaluates a step's env even when its if skips it, and fromJSON('') fails the job on a
+      # run that creates the release (no pull request), which then skips the publish job.
       - name: Enable auto-merge on the release pull request
-        if: steps.release.outputs.pr != ''
+        if: steps.release.outputs.pr
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          PR_NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
+          PR_JSON: ${{ steps.release.outputs.pr }}
           REPO: ${{ github.repository }}
-        run: gh pr merge --auto --merge "$PR_NUMBER" --repo "$REPO"
+        run: |
+          PR_NUMBER="$(jq -r '.number // empty' <<<"$PR_JSON")"
+          if [ -z "$PR_NUMBER" ]; then
+            echo "no release pull request in this run"
+            exit 0
+          fi
+          gh pr merge --auto --merge "$PR_NUMBER" --repo "$REPO"
 
   # Runs as a second job in this same workflow run, not a separate tag-triggered
   # workflow: the default GITHUB_TOKEN deliberately doesn't cascade to trigger other
