@@ -1,0 +1,44 @@
+name: Image rescan
+
+# Thin caller: the logic lives in swi-shared-workflows (.github/workflows/image-rescan.yml).
+# Copy this file to .github/workflows/image-rescan.yml in a public repository that publishes an
+# image at each release. Every day the latest release image is scanned; when a rebuild from
+# scratch removes what the scan finds, the polar-night-shift App opens a pull request with an
+# empty fix(docker) commit (merging it makes a release with a fresh image); otherwise one
+# issue labelled image-scan tracks the findings.
+#
+# Set `images` when the release image is not ghcr.io/<owner>/<repo>:<version>, e.g. one image
+# per Python version: "ghcr.io/svalbard-watch/swi-cron-base:{version}-py3.13".
+# A run started by hand is a dry run unless you untick it; `images` there overrides the
+# default once, for example to test the rebuild on an older, vulnerable release.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Scan and rebuild, but write no issue and no pull request
+        type: boolean
+        default: true
+      images:
+        description: Image references to scan instead of the default, one per line ({version} = release)
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  rescan:
+    uses: svalbard-watch/swi-shared-workflows/.github/workflows/image-rescan.yml@main
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    with:
+      shared-ref: main
+      dry-run: ${{ inputs.dry-run == true }}
+      images: ${{ inputs.images }}
+      app-client-id: ${{ vars.SWI_APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.SWI_APP_PRIVATE_KEY }}
