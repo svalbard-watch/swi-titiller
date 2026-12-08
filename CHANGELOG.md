@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.5](https://github.com/svalbard-watch/swi-titiller/compare/0.1.4...0.1.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** don't fail the release run when release-please opens no pull request ([8e577ac](https://github.com/svalbard-watch/swi-titiller/commit/8e577acfd38f905a7695fe91ba3f155305da6a65))
+* **ci:** don't fail the release run when release-please opens no pull request ([4b2ffa3](https://github.com/svalbard-watch/swi-titiller/commit/4b2ffa3dd951022095ca74c1a8aa354359479016))
+
 ## [0.1.4](https://github.com/svalbard-watch/swi-titiller/compare/0.1.3...0.1.4) (2026-12-08)
 
 
