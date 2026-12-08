@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/svalbard-watch/swi-titiller/compare/0.1.3...0.1.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* develop on the image's Python (3.14) ([6f50857](https://github.com/svalbard-watch/swi-titiller/commit/6f50857d8c982ba42a56b7ac04df067791bb2e81))
+
 ## [0.1.3](https://github.com/svalbard-watch/swi-titiller/compare/0.1.2...0.1.3) (2026-12-08)
 
 
