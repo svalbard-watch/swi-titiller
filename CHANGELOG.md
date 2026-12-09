@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.6](https://github.com/svalbard-watch/swi-titiller/compare/0.1.5...0.1.6) (2026-12-09)
+
+
+### Bug Fixes
+
+* **docker:** rebuild the image for OS security fixes ([0b7d4b4](https://github.com/svalbard-watch/swi-titiller/commit/0b7d4b461641bbf7c7512339c67603165c69c443))
+* **docker:** rebuild the image for OS security fixes ([cd6d8d1](https://github.com/svalbard-watch/swi-titiller/commit/cd6d8d14a1f20981fce7ec6920de6a221378da4d))
+
 ## [0.1.5](https://github.com/svalbard-watch/swi-titiller/compare/0.1.4...0.1.5) (2026-12-08)
 
 
