@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/svalbard-watch/swi-titiller/compare/0.1.6...0.1.7) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** bump the weekly-deps group with 2 updates ([#49](https://github.com/svalbard-watch/swi-titiller/issues/49)) ([df2938f](https://github.com/svalbard-watch/swi-titiller/commit/df2938f317b222ba292499807cbc993cd996fdab))
+
 ## [0.1.6](https://github.com/svalbard-watch/swi-titiller/compare/0.1.5...0.1.6) (2026-12-09)
 
 
