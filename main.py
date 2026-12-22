@@ -5,38 +5,45 @@ from fastapi import FastAPI, HTTPException, Query
 from titiler.core.errors import DEFAULT_STATUS_CODES, add_exception_handlers
 from titiler.core.factory import TilerFactory
 
+# The folder the forecast cron job writes and this service mounts read-only. The app asks
+# only for the COGs in it: any other file, even elsewhere under /swi, stays out of reach.
+ROOT = "/swi"
+FORECAST_DIR = os.path.join("data", "forecast")
+COG_EXTENSIONS = (".tif", ".tiff")
+
+
+def _invalid(detail: str) -> HTTPException:
+    return HTTPException(status_code=400, detail=detail)
+
 
 def DatasetPathParams(url: Annotated[str, Query(description="Dataset URL")]) -> str:
-    """Sanitize and validate local COG paths for TiTiler, preventing directory traversal."""
-    # Reject remote URLs if not needed (or validate host if needed)
+    """Resolve `url` to a forecast COG under ROOT/data/forecast/, or refuse it with a 400.
+
+    titiler hands `url` to GDAL, which opens anything it can name (a remote URL, `/vsicurl/`,
+    any local file). So the path is resolved first, symlinks included, and the result must be a
+    .tif or .tiff file inside the forecast folder: no traversal, no sibling such as `data2/`.
+    """
     if url.startswith(("http://", "https://")):
-        raise HTTPException(
-            status_code=400,
-            detail="Remote URLs are not allowed. Only local paths are supported.",
-        )
-
-    # Only allow paths starting with 'data/'
+        raise _invalid("Remote URLs are not allowed. Only local paths are supported.")
     if not url.startswith("data/"):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid path. Only paths starting with 'data/' are allowed.",
-        )
+        raise _invalid("Invalid path. Only paths starting with 'data/' are allowed.")
 
-    # Normalize the path to resolve any '..' or '.'
-    normalized_path = os.path.normpath(url)
+    if "\0" in url:
+        raise _invalid("Invalid path.")
 
-    # Ensure the normalized path still starts with 'data' and does not escape
+    forecast_dir = os.path.realpath(os.path.join(ROOT, FORECAST_DIR))
+    resolved = os.path.realpath(os.path.join(ROOT, url))
     if (
-        not normalized_path.startswith("data")
-        or ".." in normalized_path
-        or normalized_path.startswith("/")
+        os.path.commonpath([forecast_dir, resolved]) != forecast_dir
+        or resolved == forecast_dir
     ):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid path. Path traversal or absolute paths are not allowed.",
+        raise _invalid(
+            "Invalid path. Only forecast files under 'data/forecast/' are allowed."
         )
+    if not resolved.lower().endswith(COG_EXTENSIONS):
+        raise _invalid("Invalid path. Only .tif and .tiff files are allowed.")
 
-    return f"file:///swi/{url}"
+    return resolved
 
 
 app = FastAPI(title="SWI Titiller API")
