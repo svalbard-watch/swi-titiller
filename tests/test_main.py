@@ -115,18 +115,45 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_tiler_routes_are_mounted(client):
-    paths = set(client.get("/openapi.json").json()["paths"])
-    assert {
+def test_only_the_endpoints_in_use_are_mounted(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    assert {path: set(methods) for path, methods in paths.items()} == {
+        "/tiles/{tileMatrixSetId}/{z}/{x}/{y}": {"get"},
+        "/tiles/{tileMatrixSetId}/{z}/{x}/{y}.{format}": {"get"},
+        "/point/{lon},{lat}": {"get"},
+        "/health": {"get"},
+    }
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
         "/info",
+        "/info.geojson",
         "/statistics",
-        "/tiles/{tileMatrixSetId}/{z}/{x}/{y}",
-        "/health",
-    } <= paths
+        "/tiles",
+        "/preview",
+        "/preview.png",
+        "/preview/100x100.png",
+        "/bbox/10,76,30,81.png",
+        "/WebMercatorQuad/map.html",
+        "/WebMercatorQuad/tilejson.json",
+    ],
+)
+def test_the_other_endpoints_of_titiler_are_a_404(client, cog, path):
+    response = client.get(path, params={"url": "data/forecast/t2m.tif"})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+@pytest.mark.parametrize("path", ["/statistics", "/feature", "/feature.png"])
+def test_a_posted_feature_is_a_404(client, cog, path):
+    response = client.post(path, params={"url": "data/forecast/t2m.tif"}, json={})
+    assert response.status_code == 404
 
 
 def test_remote_url_is_a_400_through_the_api(client):
-    response = client.get("/info", params={"url": "https://example.com/cog.tif"})
+    response = client.get("/point/15,78", params={"url": "https://example.com/cog.tif"})
     assert response.status_code == 400
     assert response.json() == {
         "detail": "Remote URLs are not allowed. Only local paths are supported."
@@ -136,7 +163,7 @@ def test_remote_url_is_a_400_through_the_api(client):
 def test_missing_dataset_is_a_handled_error(client, root):
     # titiler's exception handlers turn rasterio's "cannot open" into a JSON 500 (its default
     # mapping for RasterioIOError), not a crash; the path is resolved under the root
-    response = client.get("/info", params={"url": "data/forecast/missing.tif"})
+    response = client.get("/point/15,78", params={"url": "data/forecast/missing.tif"})
     assert response.status_code == 500
     assert response.json()["detail"] == (
         f"{resolved(root, 'data/forecast/missing.tif')}: No such file or directory"
@@ -144,7 +171,9 @@ def test_missing_dataset_is_a_handled_error(client, root):
 
 
 def test_a_path_outside_the_forecast_folder_is_a_400_through_the_api(client, root):
-    response = client.get("/info", params={"url": "data/../data2/forecast/a.tif"})
+    response = client.get(
+        "/point/15,78", params={"url": "data/../data2/forecast/a.tif"}
+    )
     assert response.status_code == 400
     assert response.json() == {"detail": NOT_FORECAST}
 
@@ -168,16 +197,12 @@ def cog(root):
     return path
 
 
-def test_info_and_tile_of_a_local_cog(client, cog):
+def test_point_and_tile_of_a_local_cog(client, cog):
     # cog's root fixture serves a temporary folder as /swi, through the app's own validation
-    info = client.get("/info", params={"url": "data/forecast/t2m.tif"})
-    assert info.status_code == 200
-    assert (info.json()["width"], info.json()["height"]) == (256, 256)
-    assert info.json()["dtype"] == "float32"
-
-    stats = client.get("/statistics", params={"url": "data/forecast/t2m.tif"}).json()
-    assert stats["b1"]["min"] == pytest.approx(-20.0)
-    assert stats["b1"]["max"] == pytest.approx(5.0)
+    # The COG covers x 1.6e6 to 1.856e6 m and y 1.3544e7 to 1.38e7 m: about its middle.
+    point = client.get("/point/15.5,76.8", params={"url": "data/forecast/t2m.tif"})
+    assert point.status_code == 200
+    assert -20 <= point.json()["values"][0] <= 5
 
     tile = client.get(
         "/tiles/WebMercatorQuad/5/17/5.png",  # the tile over the COG
@@ -195,4 +220,5 @@ def test_info_and_tile_of_a_local_cog(client, cog):
     assert tile.headers["content-type"] == "image/png"
     assert tile.content[:8] == b"\x89PNG\r\n\x1a\n"
 
-    assert client.get("/info", params={"url": "data/../main.py"}).status_code == 400
+    outside_folder = client.get("/point/15,78", params={"url": "data/../main.py"})
+    assert outside_folder.status_code == 400

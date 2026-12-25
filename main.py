@@ -46,9 +46,21 @@ def DatasetPathParams(url: Annotated[str, Query(description="Dataset URL")]) -> 
     return resolved
 
 
+class ForecastTiler(TilerFactory):
+    """titiler's endpoints that the app uses: map tiles and the value at a point.
+
+    The others (info, statistics, preview, bbox, feature, viewer) read whole files for anyone who
+    asks, so they are not registered and answer 404.
+    """
+
+    def register_routes(self):
+        self.tile()
+        self.point()
+
+
 app = FastAPI(title="SWI Titiller API")
 app.include_router(
-    TilerFactory(path_dependency=DatasetPathParams).router,
+    ForecastTiler(path_dependency=DatasetPathParams).router,
     tags=["Cloud Optimized GeoTIFF"],
 )
 

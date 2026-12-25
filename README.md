@@ -3,6 +3,17 @@
 A [titiler](https://developmentseed.org/titiler/) service that renders the forecast
 Cloud Optimized GeoTIFFs as map tiles.
 
+## Endpoints
+
+Only what the app uses is registered (`ForecastTiler` in `main.py`); titiler's other endpoints
+(info, statistics, preview, bbox, feature, viewer) answer 404.
+
+| Path | Answer |
+|---|---|
+| `/tiles/{tileMatrixSetId}/{z}/{x}/{y}`, also with `.{format}` | A map tile |
+| `/point/{lon},{lat}` | The value at a point |
+| `/health` | Whether the service is up |
+
 ## Which files it opens
 
 The `url=` parameter of every route must name a forecast COG, relative to `/swi`, the way the
