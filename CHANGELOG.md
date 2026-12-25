@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.9](https://github.com/svalbard-watch/swi-titiller/compare/0.1.8...0.1.9) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** bump the weekly-deps group with 2 updates ([#53](https://github.com/svalbard-watch/swi-titiller/issues/53)) ([065f435](https://github.com/svalbard-watch/swi-titiller/commit/065f43550c029a93f19d7f3fd1abe8861e0cf435))
+* **paths:** open only .tif files inside data/forecast/ ([5d47e40](https://github.com/svalbard-watch/swi-titiller/commit/5d47e40c4ae1e64fa15648c4dd19e51a29231ca9))
+* **paths:** open only .tif files inside data/forecast/ ([a0b1913](https://github.com/svalbard-watch/swi-titiller/commit/a0b1913f967ff6636ac0a0fbb1dfb11dcd08b792)), refs [#56](https://github.com/svalbard-watch/swi-titiller/issues/56)
+* register only the endpoints in use ([99864ad](https://github.com/svalbard-watch/swi-titiller/commit/99864ad401e22beb5b9d10fbab73df6ee9d62e80))
+* register only the endpoints the app uses ([aa7bb3b](https://github.com/svalbard-watch/swi-titiller/commit/aa7bb3b38c53112e8fae5566815ea50aae525a40))
+
 ## [0.1.8](https://github.com/svalbard-watch/swi-titiller/compare/0.1.7...0.1.8) (2026-12-21)
 
 
