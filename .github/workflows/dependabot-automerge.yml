@@ -1,12 +1,14 @@
 name: Dependabot auto-merge
 
-# Thin caller: the logic lives in swi-shared-workflows. Copy this file unchanged to
+# Thin caller: the logic lives in swi-shared-workflows (actions/dependabot-automerge). Copy this file unchanged to
 # .github/workflows/dependabot-automerge.yml in a public repository enrolled in auto-merge
 # (automerge: enrolled in swi-maintenance/repos.yml). Minor and patch updates are approved and
 # merged once the required checks pass; major updates wait for a human.
 #
 # Needs the organisation variable SWI_APP_CLIENT_ID and the organisation secret
-# SWI_APP_PRIVATE_KEY, the secret stored as a Dependabot secret too.
+# SWI_APP_PRIVATE_KEY, the secret stored as a Dependabot secret too (a pull request opened by
+# Dependabot only sees Dependabot secrets). The key is used here only, to make a short-lived
+# token for this repository; the shared action receives that token.
 
 on:
   pull_request:
@@ -15,12 +17,25 @@ permissions: {}
 
 jobs:
   automerge:
+    name: Approve and auto-merge minor and patch updates
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    uses: svalbard-watch/swi-shared-workflows/.github/workflows/dependabot-automerge.yml@main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
-    with:
-      app-client-id: ${{ vars.SWI_APP_CLIENT_ID }}
-    secrets:
-      app-private-key: ${{ secrets.SWI_APP_PRIVATE_KEY }}
+    steps:
+      - name: Get an App token for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SWI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SWI_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Approve and enable auto-merge
+        uses: svalbard-watch/swi-shared-workflows/actions/dependabot-automerge@main
+        with:
+          token: ${{ steps.app.outputs.token }}
